@@ -216,12 +216,13 @@ vec2 town(vec3 p){
   r=U(r,vec2(min(sdCap(lq,vec3(0),vec3(0,2.1,0),.04),sdCap(lq,vec3(0,1.95,0),vec3(.16,2.1,0),.025)),56.));
   r=U(r,vec2(sdBox(lq-vec3(.2,2.,0),vec3(.09,.12,.09))-.02,47.));}
  if(p.y>8.)return r;
+ /* trees at the street ends, outside the split so their crowns are never cut */
+ {r=U(r,tree(p-vec3(-7.4,0.,-8.),1.1));r=U(r,tree(p-vec3(7.4,0.,-8.),1.1));
+  r=U(r,tree(p-vec3(-8.8,0.,-4.4),.9));r=U(r,tree(p-vec3(8.8,0.,-4.4),.9));}
  /* the street: one row of shopfronts */
  if(p.z<-4.){float f=clamp(floor(p.x/SX+.5),-2.,2.);
   for(int j=-1;j<=1;j++){float g=f+float(j);if(abs(g)>2.)continue;int k=int(g)+2;r=U(r,bldg(p-vec3(g*SX,0.,SZ),sty(k)));}
-  /* trees at the street ends */
-  r=U(r,tree(p-vec3(-7.4,0.,-8.),1.1));r=U(r,tree(p-vec3(7.4,0.,-8.),1.1));
-  r=U(r,tree(p-vec3(-8.8,0.,-4.4),.9));r=U(r,tree(p-vec3(8.8,0.,-4.4),.9));}
+}
  else{
   /* the park */
   float ta=atan(p.x,p.z);float sc=clamp(floor(ta/.42+.5),-5.,5.);
@@ -244,10 +245,10 @@ vec3 shadeT(vec3 p,vec3 rd,float id){
  float ao=clamp(town(p+n*.25).x/.25,0.,1.)*.5+.5;
  vec3 a=vec3(.8);vec3 em=vec3(0);vec3 c0=vec3(0);float isW=0.;
  int kk;vec3 q=sloc(p,kk);int bi=sty(kk);
- if(id<40.5&&id>39.5){vec2 g=p.xz*1.7;vec2 f=abs(fract(g+vec2(floor(g.y)*.5,0.))-.5);a=vec3(.82,.74,.66)*(.82+.18*n3(p*3.))*mix(.78,1.,smoothstep(.0,.06,min(f.x,f.y)));vec2 pc=floor(p.xz*9.),po=fract(p.xz*9.)-.5;a=mix(a,vec3(.98,.76,.85),step(.9,hash(pc))*step(.4,n3(p*.8))*smoothstep(.2,.1,length(po*vec2(1.,1.7))));}
+ if(id<40.5&&id>39.5){vec2 g=p.xz*1.7;vec2 f=abs(fract(g+vec2(floor(g.y)*.5,0.))-.5);a=vec3(.82,.74,.66)*(.82+.18*n3(p*3.))*mix(.78,1.,smoothstep(.0,.06,min(f.x,f.y)));vec2 pc=floor(p.xz*9.),po=fract(p.xz*9.)-.5;a=mix(a,vec3(.98,.76,.85),step(.97,hash(pc))*step(.4,n3(p*.8))*smoothstep(.2,.1,length(po*vec2(1.,1.7))));}
  else if(id<41.5&&id>40.5){a=vec3(.42,.64,.3)*(.8+.35*n3(p*2.));vec2 fc=floor(p.xz*6.),fo=fract(p.xz*6.)-.5;a=mix(a,mix(vec3(.98,.76,.86),vec3(1.,.97,.86),hash(fc+.5)),step(.93,hash(fc))*smoothstep(.2,.1,length(fo))); float pd=length((p.xz-vec2(0.,7.2))*vec2(1.,1.35));if(pd<2.32&&p.y>-.05){vec3 rf=reflect(rd,vec3(0,1,0));c0=mix(vec3(.08,.2,.26),sky(rf),.55+.2*sin(p.x*3.+uT));isW=1.;}}
  else if(id<42.5&&id>41.5)a=vec3(.47,.42,.37)*(.7+.45*n3(p*vec3(.8,2.5,.8)));
- else if(id>42.5&&id<43.5)a=mix(vec3(.93,.6,.74),vec3(1.,.88,.92),n3(p*4.))*(.9+.15*n3(p*9.))*(.62+.38*smoothstep(-.7,.7,n.y));
+ else if(id>42.5&&id<43.5)a=mix(vec3(.93,.6,.74),vec3(1.,.88,.92),n3(p*4.))*(.9+.15*n3(p*9.))*(.8+.2*smoothstep(-.7,.7,n.y));
  else if(id>60.5&&id<61.5)a=vec3(.45,.3,.2);
  else if(id>61.5&&id<62.5){vec2 fc=floor(p.xy*16.),fo=fract(p.xy*16.)-.5;a=mix(vec3(.3,.5,.26),mix(vec3(.94,.46,.6),vec3(.99,.93,.94),step(.55,hash(fc))),smoothstep(.42,.25,length(fo))*step(.3,hash(fc+3.)));}
  else if(id>43.5&&id<44.5)a=vec3(.36,.24,.16);
@@ -301,11 +302,4 @@ void main(){
  else if(id>0.){vec3 p=ro+rd*t;c=shadeT(p,rd,id);c=mix(c,uHor*1.02+uSunC*pow(max(dot(rd,uSun),0.),6.)*.2,1.-exp(-t*.007));}
  else c=seaOfClouds(rd,ro);
  vec3 sc;float tH=solids(ro,rd,sc);if(tH<min(t,1e3)&&(id<0.||tH<t))c=sc;
- /* cherry petals drifting down the lane */
- vec2 sp=vec2(atan(rd.x,-rd.z),asin(clamp(rd.y,-1.,1.)));vec3 lit=uSunC*.55+uHor*.7+uTop*.3;
- for(int k=0;k<3;k++){float fk=float(k),s2=12.+fk*8.;vec2 g=sp*s2+vec2(uT*.35*(1.+fk*.2),uT*.22*s2*.1);
-  vec2 cid=floor(g),f=fract(g)-.5;float h=hash(cid+fk*17.);if(h<.6)continue;
-  vec2 o=(vec2(hash(cid+1.3),hash(cid+2.9))-.5)*.55;o.x+=sin(uT*2.+h*40.)*.12;
-  float an=uT*(1.5+h*3.)+h*6.;vec2 d=mat2(cos(an),-sin(an),sin(an),cos(an))*(f-o);float sz=(.07+.04*h)/(1.+fk*.35);
-  c=mix(c,pow(vec3(1.,.68,.8),vec3(2.2))*lit,smoothstep(sz,sz*.35,length(d*vec2(1.,2.2)))*(.85-fk*.2));}
  O=vec4(finish(c,uv,j),1);}

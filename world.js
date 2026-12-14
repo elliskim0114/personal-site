@@ -13,7 +13,7 @@ const TOWNL = { sun: [.5, .62, .35], sunC: [2.6, 2.45, 2.2], top: [.025, .12, .4
 const SC = { hero: { type: 0 }, isles: { type: 1 }, town: { type: 2 }, none: { type: 3 }, hall: { type: 4 } };
 /* four seasons on one landscape: I spring (who I am), II summer in Toronto (work), III autumn (goals), IV a winter night (what's next).
    Each stop is [x, z, radius, height of its landmark's top]. */
-const ISL = [[0, -30, 7, 9], [-26, -64, 7.5, 10.5], [22, -98, 7, 5.5], [-6, -134, 8, 7.8]];
+const ISL = [[0, -30, 7, 9], [-26, -64, 7.5, 10.5], [22, -98, 7, 5.5], [-6, -134, 8, 3.6]];
 const ISL_NAMES = [['Spring', 'Who I am'], ['Summer', 'My work'], ['Autumn', 'This year'], ['Winter', "What's next"]];
 const PIL = ISL;
 const PILARR = new Float32Array(48); PIL.forEach((q, i) => PILARR.set(q, i * 4));
@@ -170,10 +170,45 @@ function makeNoise() {
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.bindVertexArray(gl.createVertexArray());
 }
-let scale = innerWidth < 700 ? .5 : .7, steps = innerWidth < 700 ? 64 : 96;
+/* The scene is ray-marched into an offscreen buffer at a fraction of the screen's real (device) pixels, then
+   scaled up to full resolution with a contrast-adaptive sharpen, so edges stay crisp on retina screens.
+   `scale` adapts to the frame rate. */
+const DPR = Math.min(2, devicePixelRatio || 1);
+let scale = innerWidth < 700 ? .45 : .55, steps = innerWidth < 700 ? 64 : 96, RW = 0, RH = 0;
+let up = null, fbo = null, fboTex = null, fboW = 0, fboH = 0;
 function resize() {
-  const w = Math.max(160, Math.round(innerWidth * scale)), h = Math.max(100, Math.round(innerHeight * scale));
-  if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
+  const W = Math.round(innerWidth * DPR), H = Math.round(innerHeight * DPR);
+  if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; }
+  RW = Math.max(160, Math.round(W * scale)); RH = Math.max(100, Math.round(H * scale));
+  if (RW > W * .97) { RW = W; RH = H; }
+}
+function target() {
+  if (RW === cvs.width) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return false; }
+  if (!fbo) { fbo = gl.createFramebuffer(); fboTex = gl.createTexture(); }
+  if (fboW !== RW || fboH !== RH) {
+    fboW = RW; fboH = RH; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); return true;
+}
+const UP_FS = `#version 300 es
+precision highp float;uniform sampler2D uS;uniform vec2 uIn,uOut;uniform float uK;out vec4 O;
+void main(){vec2 uv=gl_FragCoord.xy/uOut,px=1./uIn;
+ vec3 c=texture(uS,uv).rgb,n=texture(uS,uv+vec2(0,px.y)).rgb,s=texture(uS,uv-vec2(0,px.y)).rgb,e=texture(uS,uv+vec2(px.x,0)).rgb,w=texture(uS,uv-vec2(px.x,0)).rgb;
+ vec3 mn=min(c,min(min(n,s),min(e,w))),mx=max(c,max(max(n,s),max(e,w)));
+ vec3 a=sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(1e-4)),0.,1.)),k=-a*uK;
+ O=vec4(clamp((c+(n+s+e+w)*k)/(1.+4.*k),0.,1.),1.);}`;
+function upscale() {
+  if (!up) { up = startProg(UP_FS); up.state = 'ready'; ['uS', 'uIn', 'uOut', 'uK'].forEach(n => up.U[n] = gl.getUniformLocation(up.prog, n)); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cvs.width, cvs.height); gl.useProgram(up.prog);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(up.U.uS, 2); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform2f(up.U.uIn, RW, RH); gl.uniform2f(up.U.uOut, cvs.width, cvs.height);
+  gl.uniform1f(up.U.uK, Math.min(.2, .08 + (cvs.width / RW - 1) * .1));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 let sceneKey = 'hero', targetKey = 'hero', mist = 0, mistDir = 0, drawn = 0;
 let last = performance.now(), frames = [];
@@ -183,16 +218,16 @@ const SEG = [
   [[5, 4, -20], [3, 3.6, -34], [-9, 3.6, -44], [-17, 5.5, -47]],
   /* summer → autumn: buzz past the CN Tower's pod, then skim the autumn canopy */
   [[-24, 7.5, -57], [-25.1, 6.9, -63.8], [-21, 6.5, -73], [-5, 5, -86], [12, 5.5, -88]],
-  /* autumn → winter: night falls, the snow starts, and she circles the lighthouse under the aurora */
+  /* autumn → winter: night falls, the snow starts, and she circles the cottage by the frozen lake under the aurora */
   [[20, 9, -86], [12, 10, -118], [2, 9, -152], [-18, 8, -150], [-22, 7, -128]]
 ];
 const CHASE = [[6, 2, 1], [6, 1.4, .6], [9, 4, 2]];
-/* where the camera keeps its eye during each hop, if anywhere: the third circles the lighthouse */
-const FOCUS = [null, null, [-4.8, 6, -134.8]];
+/* where the camera keeps its eye during each hop, if anywhere: the third circles the winter cottage */
+const FOCUS = [null, null, [-7.2, 3, -133.4]];
 const TRANSIT = [
   ['into summer', 'Toronto'],
   ['into autumn', 'The woods'],
-  ['into winter', 'The lighthouse']
+  ['into winter', 'The frozen lake']
 ];
 let isleArrive = -9, transitK = -1, camRoll = 0;
 function isleRest(i, t, mob) {
@@ -271,7 +306,7 @@ function frame(now) {
         const w = smooth(sp / .28) * smooth((1 - sp) / .28);
         let cc = add(sub(pp, mul(Dh, bk)), [0, hi, 0]), ct = add(add(pp, mul(Dh, 6)), [0, -ld, 0]);
         const F = FOCUS[i0];
-        if (F) { /* orbit: the camera stays just outside her circle, a beat behind, with the lighthouse beyond her */
+        if (F) { /* orbit: the camera stays just outside her circle, a beat behind, with the cottage beyond her */
           const dx = pp[0] - F[0], dz = pp[2] - F[2], an = Math.atan2(dx, dz) - .14, rad = Math.hypot(dx, dz) + 9;
           cc = [F[0] + Math.sin(an) * rad, pp[1] + hi, F[2] + Math.cos(an) * rad]; ct = lerp(F, pp, .55);
         }
@@ -299,11 +334,11 @@ function frame(now) {
   const cm = camMatrix(cam, tgt.map((x, i) => i === 1 ? x + (reduce ? 0 : Math.sin(t * .5) * .015) : x), yaw + lookX, pitch + lookY, camRoll);
   const prog = hall ? progH : town ? progT : isles ? progI : progC, U = prog.U;
   gl.useProgram(prog.prog);
-  resize();
-  gl.viewport(0, 0, cvs.width, cvs.height);
-  const asp = cvs.width / cvs.height, F0 = hall ? 1.05 : town ? 1.25 : 1.6, F = asp < 1.1 ? F0 * Math.max(.5, asp) * 1.05 : F0;
+  resize(); const off = target();
+  gl.viewport(0, 0, RW, RH);
+  const asp = RW / RH, F0 = hall ? 1.05 : town ? 1.25 : 1.6, F = asp < 1.1 ? F0 * Math.max(.5, asp) * 1.05 : F0;
   gl.uniform1f(U.uF, F);
-  gl.uniform2f(U.uR, cvs.width, cvs.height); gl.uniform1f(U.uT, reduce ? 4 : t % 1000);
+  gl.uniform2f(U.uR, RW, RH); gl.uniform1f(U.uT, reduce ? 4 : t % 1000);
   gl.uniform1i(U.uSteps, steps); gl.uniform1f(U.uMist, mist);
   gl.uniform1f(U.uRide, rideV); gl.uniform1f(U.uRK, RK); gl.uniform1f(U.uLand, uLandV); gl.uniform1f(U.uPS, ps);
   gl.uniform1f(U.uNight, P.night); gl.uniform3fv(U.uSun, norm(P.sun)); gl.uniform3fv(U.uSunC, P.sunC);
@@ -314,13 +349,14 @@ function frame(now) {
   if (isles) { gl.uniform4fv(U.uPil, PILARR); gl.uniform1i(U.uNP, PIL.length); gl.uniform4fv(U.uArch, [-14, 0, -92, 5]); gl.uniform1f(U.uMoss, IL.moss); gl.uniform3fv(U.uFogC, IL.fogC); gl.uniform1f(U.uFogD, IL.fogD); gl.uniform3fv(U.uDeep, IL.deep); }
   if (hall) { gl.uniform1i(U.uKind, hallKind); gl.uniform1f(U.uRad, hallKind ? 4.7 : 6.3); gl.uniform4fv(U.uItem, ITEMS); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.activeTexture(gl.TEXTURE0); }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (off) upscale();
   drawn++;
   camNow = cam; cmNow = cm; Fnow = F;
   updateOverlays(town, isles);
   updateHall(hall);
   frames.push(dt); if (frames.length > 30) {
     const avg = frames.reduce((a, b) => a + b) / frames.length; frames = [];
-    if (avg > .04 && scale > .24) scale *= .85; else if (avg < .022 && scale < 1) scale = Math.min(1, scale * 1.08);
+    if (avg > .036 && scale > .25) scale *= .88; else if (avg < .02 && scale < 1) scale = Math.min(1, scale * 1.06);
     if (avg > .06 && steps > 50) steps -= 10;
   }
   return true;
@@ -405,7 +441,7 @@ if (gl) {
     cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); noGL(); });
     makeNoise();
     setTimeout(() => {
-      Promise.all(SHADERS.map(n => fetch('shaders/' + n + '.glsl').then(r => { if (!r.ok) throw new Error(n); return r.text(); }).then(t => { FS[n] = t; })))
+      Promise.all(SHADERS.map(n => fetch('shaders/' + n + '.glsl', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.text(); }).then(t => { FS[n] = t; })))
         .then(() => { progC = startProg(FS.clouds); requestAnimationFrame(loop); setTimeout(takeoff, 200); })
         .catch(e => { console.error(e); noGL(); });
     }, 60);

@@ -213,11 +213,11 @@ vec2 trees(vec3 p,out float cap){
  vec2 r=vec2(tr,91.);
  if(lf>.02){vec3 c=q-vec3(0,th+cr*.45,0);c.xz=rot(h1*40.)*c.xz;float s=cr*lf,k=.32*s;
   float cw=length(c*vec3(1.,.92,1.))-s;
-  cw=smin(cw,length(c-vec3(.62,-.22,.18)*cr)-s*.68,k);cw=smin(cw,length(c-vec3(-.55,-.18,-.32)*cr)-s*.66,k);
-  cw=smin(cw,length(c-vec3(.08,.5,-.12)*cr)-s*.64,k);cw=smin(cw,length(c-vec3(-.15,-.3,.6)*cr)-s*.6,k);
+  cw=smin(cw,length(c-vec3(.62,-.22,.18)*s)-s*.68,k);cw=smin(cw,length(c-vec3(-.55,-.18,-.32)*s)-s*.66,k);
+  cw=smin(cw,length(c-vec3(.08,.5,-.12)*s)-s*.64,k);cw=smin(cw,length(c-vec3(-.15,-.3,.6)*s)-s*.6,k);
   r=U(r,vec2(cw+(n3(q*6.)-.5)*.08*lf,92.));}
  return r;}
-/* landmarks: a cottage under a cherry tree, Toronto, a glass pavilion in the woods, a lighthouse by the frozen lake */
+/* landmarks: a cottage under a cherry tree, Toronto, a glass pavilion in the woods, a cottage by the frozen lake */
 vec2 deco(vec3 p){
  vec2 r=vec2(1e3,0.);float lf=leaf();
  vec4 I=uPil[0];vec3 q=p-vec3(I.x,BASE,I.y);
@@ -260,10 +260,6 @@ vec2 deco(vec3 p){
  }
  I=uPil[3];q=p-vec3(I.x,BASE,I.y);
  if(dot(q.xz,q.xz)<64.&&q.y<9.){
-  vec3 l=q-vec3(1.2,0,-.8);float rr=.75-l.y*.06;
-  r=U(r,vec2(max(length(l.xz)-rr,abs(l.y-2.6)-2.6),75.));
-  r=U(r,vec2(max(length(l.xz)-.55,abs(l.y-5.6)-.4),76.));
-  r=U(r,vec2(max(length(l.xz)-.7,abs(l.y-6.15)-.12),75.5));
   r=U(r,vec2(sdBox(q-vec3(-1.2,.45,.6),vec3(.9,.45,.7)),72.));r=U(r,vec2(prismI(q-vec3(-1.2,.9,.6),1.,.5),71.));
  }
  return r;}
@@ -286,7 +282,7 @@ vec3 shadeW(vec3 p,vec3 rd,float id){
   vec3 g=w.x*vec3(.4,.6,.26)+w.y*vec3(.26,.46,.17)+w.z*vec3(.64,.5,.22)+w.w*vec3(.93,.95,.98);
   g*=.85+.3*n3(p*vec3(.8,.3,.8));
   vec2 fc=floor(p.xz*5.),fo=fract(p.xz*5.)-.5-(vec2(hash(fc+1.1),hash(fc+2.3))-.5)*.5;
-  if(w.x>0.)g=mix(g,mix(vec3(.98,.74,.84),vec3(1.,.96,.97),hash(fc+.7)),step(.93,hash(fc+.3))*smoothstep(.17,.09,length(fo*vec2(1.,1.6)))*w.x);
+  if(w.x>0.)g=mix(g,mix(vec3(.98,.74,.84),vec3(1.,.96,.97),hash(fc+.7)),step(.975,hash(fc+.3))*smoothstep(.17,.09,length(fo*vec2(1.,1.6)))*w.x);
   if(w.z>0.)g=mix(g,vec3(.74,.3,.1),smoothstep(.52,.7,n3(p*1.3))*w.z*.7);
   vec3 rk=vec3(.44,.42,.4)*(.8+.3*n3(p*2.));
   a=mix(g,rk,smoothstep(.8,.6,n.y));
@@ -296,7 +292,7 @@ vec3 shadeW(vec3 p,vec3 rd,float id){
  else if(id<92.5&&id>91.5){float v=n3(p*2.)+hash(cell)*.5;
   vec3 aut=mix(vec3(.86,.34,.07),vec3(.96,.7,.16),clamp(v,0.,1.));aut=mix(aut,vec3(.72,.14,.07),step(.78,hash(cell+.7)));
   a=w.x*mix(vec3(.93,.58,.72),vec3(1.,.86,.91),v*.5)+w.y*vec3(.2,.42,.15)*(.8+.4*v)+w.z*aut+w.w*vec3(.9);
-  a*=.62+.38*smoothstep(-.7,.7,n.y);}
+  a*=.8+.2*smoothstep(-.7,.7,n.y);}
  else if(id<93.5&&id>92.5){a=vec3(.12,.27,.15)*(.85+.3*n3(p*3.));a=mix(a,vec3(.93,.95,.98),w.w*smoothstep(.0,.5,n.y));}
  else if(id<72.)a=vec3(.62,.28,.22);
  else if(id<73.){a=vec3(.95,.94,.9);em=w.w*vec3(1.,.7,.35)*.25*step(.5,fract(p.y*1.4))*step(abs(n.y),.3);}
@@ -353,32 +349,28 @@ vec3 scene(vec3 ro,vec3 rd,out float tOut){
  }else{tt=1e4;c=sky(rd);}
  if(tt<1e4){vec3 p=ro+rd*tt;float fa=1.-exp(-tt*uFogD*(1.+1.1*exp(-max(p.y,0.)*.3)));c=mix(c,fogCol(rd),fa);}
  tOut=tt;return c;}
-/* lights that read as alive: the lighthouse's turning beam and the CN Tower's blinking beacon */
+/* the CN Tower's blinking beacon */
 vec3 glowAt(vec3 ro,vec3 rd,vec3 L,float tMax,float k){float tl=dot(L-ro,rd);if(tl<0.||tl>tMax+1.)return vec3(0);float a=length(ro+rd*tl-L)/tl;return vec3(exp(-a*a*k));}
 vec3 lights(vec3 ro,vec3 rd,float tMax){vec3 c=vec3(0);
- vec4 I=uPil[3];vec3 L=vec3(I.x+1.2,BASE+5.6,I.y-.8);vec3 bc=vec3(1.,.84,.58);float bs=1.+uNight*2.5;
- for(int k=0;k<2;k++){float a=uT*.8+float(k)*3.14159;vec3 bd=normalize(vec3(cos(a),-.035,sin(a)));
-  vec3 w=ro-L;float b=dot(rd,bd),d=dot(rd,w),e=dot(bd,w),den=1.-b*b;
-  if(den>1e-4){float t=(b*e-d)/den,s=(e-b*d)/den;
-   if(t>0.&&t<tMax&&s>.3){float dd=length(w+rd*t-bd*s),wd=.22+s*.05;c+=bc*exp(-dd*dd/(wd*wd))*exp(-s*.022)*.3*bs;}}
-  float face=pow(max(dot(normalize(ro-L),bd),0.),24.);c+=bc*glowAt(ro,rd,L,tMax,9000.)*(.6+face*6.)+bc*glowAt(ro,rd,L,tMax,500.)*face*.8*bs;}
+ vec4 I;
  I=uPil[1];vec3 B=vec3(I.x-.9,BASE+9.05,I.y+.2);float bl=smoothstep(.6,1.,sin(uT*2.6));
  c+=vec3(1.,.12,.08)*glowAt(ro,rd,B,tMax,20000.)*bl*2.5;
  return c;}
 /* weather: petals in spring, leaves in autumn, snow in winter, drifting past at different depths */
 vec3 weather(vec3 c,vec3 rd,float tm){
  if(tm<5.)return c;
- vec4 w=sw();float amt=w.x*.8+w.z+w.w;if(amt<.02)return c;
+ vec4 w=sw();float amt=w.x*.45+w.z*.55+w.w*.8;if(amt<.02)return c;
  vec2 sp=vec2(atan(rd.x,-rd.z),asin(clamp(rd.y,-1.,1.)));
  vec3 lit=uSunC*.55+uHor*.7+uTop*.3;
- for(int k=0;k<3;k++){float fk=float(k),sc=10.+fk*8.;
+ /* sparse and small: two far layers only, so the air stays calm */
+ for(int k=1;k<3;k++){float fk=float(k),sc=10.+fk*8.;
   float fall=w.w*(.5+.1*fk)+w.x*(.22)+w.z*(.3+.05*fk);
   vec2 g=sp*sc+vec2(uT*(.15+w.x*.25+w.z*.3)*(1.+fk*.2),uT*fall*sc*.1);
   vec2 id=floor(g),f=fract(g)-.5;float h=hash(id+fk*17.);
-  if(h<.45)continue;
+  if(h<(w.w>.5?.62:.84))continue;
   vec2 o=(vec2(hash(id+1.3),hash(id+2.9))-.5)*.55;o.x+=sin(uT*2.+h*40.)*.12*(w.x+w.z);
   float an=uT*(1.5+h*3.)*(w.x+w.z)+h*6.;vec2 d=f-o;d=mat2(cos(an),-sin(an),sin(an),cos(an))*d;
-  float el=1.+1.4*(w.x+w.z);float sz=(.07+.05*h)/(1.+fk*.35);
+  float el=1.+1.4*(w.x+w.z);float sz=(.05+.03*h)/(1.+fk*.35);
   float m=smoothstep(sz,sz*.35,length(d*vec2(1.,el)));
   vec3 pc=w.x*vec3(1.,.78,.86)+w.z*mix(vec3(.9,.42,.1),vec3(.8,.2,.08),hash(id+4.))+w.w*vec3(1.);
   c=mix(c,pow(pc,vec3(2.2))*lit,m*clamp(amt,0.,1.)*(.9-fk*.2));}
