@@ -14,7 +14,7 @@ const SC = { hero: { type: 0 }, isles: { type: 1 }, town: { type: 2 }, none: { t
 /* four seasons on one landscape: I spring (who I am), II summer in Toronto (work), III autumn (goals), IV a winter night (what's next).
    Each stop is [x, z, radius, height of its landmark's top]. */
 const ISL = [[0, -30, 7, 9], [-26, -64, 7.5, 10.5], [22, -98, 7, 5.5], [-6, -134, 8, 7.8]];
-const ISL_NAMES = [['Spring', 'Who I am'], ['Summer', 'My work'], ['Autumn', 'Goals'], ['Winter', "What's next"]];
+const ISL_NAMES = [['Spring', 'Who I am'], ['Summer', 'My work'], ['Autumn', 'This year'], ['Winter', "What's next"]];
 const PIL = ISL;
 const PILARR = new Float32Array(48); PIL.forEach((q, i) => PILARR.set(q, i * 4));
 const ISLE_LIGHT = [
@@ -170,7 +170,7 @@ function makeNoise() {
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.bindVertexArray(gl.createVertexArray());
 }
-let scale = innerWidth < 700 ? .4 : .5, steps = innerWidth < 700 ? 64 : 96;
+let scale = innerWidth < 700 ? .5 : .7, steps = innerWidth < 700 ? 64 : 96;
 function resize() {
   const w = Math.max(160, Math.round(innerWidth * scale)), h = Math.max(100, Math.round(innerHeight * scale));
   if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
@@ -190,9 +190,9 @@ const CHASE = [[6, 2, 1], [6, 1.4, .6], [9, 4, 2]];
 /* where the camera keeps its eye during each hop, if anywhere: the third circles the lighthouse */
 const FOCUS = [null, null, [-4.8, 6, -134.8]];
 const TRANSIT = [
-  ['Spring → Summer', 'From who I am to what I build'],
-  ['Summer → Autumn', 'From what I\'ve made to who I\'m becoming'],
-  ['Autumn → Winter', 'Into the night, toward what\'s next']
+  ['into summer', 'Toronto'],
+  ['into autumn', 'The woods'],
+  ['into winter', 'The lighthouse']
 ];
 let isleArrive = -9, transitK = -1, camRoll = 0;
 function isleRest(i, t, mob) {
@@ -320,7 +320,7 @@ function frame(now) {
   updateHall(hall);
   frames.push(dt); if (frames.length > 30) {
     const avg = frames.reduce((a, b) => a + b) / frames.length; frames = [];
-    if (avg > .04 && scale > .24) scale *= .85; else if (avg < .02 && scale < .8) scale *= 1.08;
+    if (avg > .04 && scale > .24) scale *= .85; else if (avg < .022 && scale < 1) scale = Math.min(1, scale * 1.08);
     if (avg > .06 && steps > 50) steps -= 10;
   }
   return true;

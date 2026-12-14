@@ -202,7 +202,9 @@ vec2 bldg(vec3 q,int i){
 const float SX=2.62,SZ=-8.5;
 int sty(int k){return k==0?2:k==1?1:k==2?4:k==3?0:5;}
 vec3 sloc(vec3 p,out int k){float f=clamp(floor(p.x/SX+.5),-2.,2.);k=int(f)+2;return p-vec3(f*SX,0.,SZ);}
-vec2 tree(vec3 tq,float s){vec2 r=vec2(sdCap(tq,vec3(0),vec3(0,1.3*s,0),.13*s),44.);return U(r,vec2(length(tq-vec3(0,1.95*s,0))-.85*s-(n3(tq*3.)-.5)*.25,43.));}
+vec2 tree(vec3 tq,float s){vec2 r=vec2(sdCap(tq,vec3(0),vec3(0,1.3*s,0),.13*s),44.);vec3 c=tq-vec3(0,1.95*s,0);float k=.3*s;
+ float cw=length(c)-.72*s;cw=smin(cw,length(c-vec3(.5,-.18,.15)*s)-.52*s,k);cw=smin(cw,length(c-vec3(-.45,-.15,-.25)*s)-.5*s,k);cw=smin(cw,length(c-vec3(.05,.42,-.1)*s)-.48*s,k);
+ return U(r,vec2(cw+(n3(tq*6.)-.5)*.06,43.));}
 vec2 town(vec3 p){
  float rr=length(p.xz);
  float isl=max(rr-(17.5+min(p.y,0.)*1.35),p.y);
@@ -242,12 +244,12 @@ vec3 shadeT(vec3 p,vec3 rd,float id){
  float ao=clamp(town(p+n*.25).x/.25,0.,1.)*.5+.5;
  vec3 a=vec3(.8);vec3 em=vec3(0);vec3 c0=vec3(0);float isW=0.;
  int kk;vec3 q=sloc(p,kk);int bi=sty(kk);
- if(id<40.5&&id>39.5){vec2 g=p.xz*1.7;vec2 f=abs(fract(g+vec2(floor(g.y)*.5,0.))-.5);a=vec3(.82,.74,.66)*(.82+.18*n3(p*3.))*mix(.78,1.,smoothstep(.0,.06,min(f.x,f.y)));vec2 pc=floor(p.xz*9.);a=mix(a,vec3(.98,.78,.86),step(.93,hash(pc))*step(.4,n3(p*.8)));}
- else if(id<41.5&&id>40.5){a=vec3(.42,.64,.3)*(.8+.35*n3(p*2.));vec2 fc=floor(p.xz*6.);a=mix(a,mix(vec3(.98,.76,.86),vec3(1.,.97,.86),hash(fc+.5)),step(.95,hash(fc))); float pd=length((p.xz-vec2(0.,7.2))*vec2(1.,1.35));if(pd<2.32&&p.y>-.05){vec3 rf=reflect(rd,vec3(0,1,0));c0=mix(vec3(.08,.2,.26),sky(rf),.55+.2*sin(p.x*3.+uT));isW=1.;}}
+ if(id<40.5&&id>39.5){vec2 g=p.xz*1.7;vec2 f=abs(fract(g+vec2(floor(g.y)*.5,0.))-.5);a=vec3(.82,.74,.66)*(.82+.18*n3(p*3.))*mix(.78,1.,smoothstep(.0,.06,min(f.x,f.y)));vec2 pc=floor(p.xz*9.),po=fract(p.xz*9.)-.5;a=mix(a,vec3(.98,.76,.85),step(.9,hash(pc))*step(.4,n3(p*.8))*smoothstep(.2,.1,length(po*vec2(1.,1.7))));}
+ else if(id<41.5&&id>40.5){a=vec3(.42,.64,.3)*(.8+.35*n3(p*2.));vec2 fc=floor(p.xz*6.),fo=fract(p.xz*6.)-.5;a=mix(a,mix(vec3(.98,.76,.86),vec3(1.,.97,.86),hash(fc+.5)),step(.93,hash(fc))*smoothstep(.2,.1,length(fo))); float pd=length((p.xz-vec2(0.,7.2))*vec2(1.,1.35));if(pd<2.32&&p.y>-.05){vec3 rf=reflect(rd,vec3(0,1,0));c0=mix(vec3(.08,.2,.26),sky(rf),.55+.2*sin(p.x*3.+uT));isW=1.;}}
  else if(id<42.5&&id>41.5)a=vec3(.47,.42,.37)*(.7+.45*n3(p*vec3(.8,2.5,.8)));
- else if(id>42.5&&id<43.5)a=mix(vec3(.95,.62,.76),vec3(1.,.88,.92),n3(p*4.))*(.9+.15*n3(p*9.));
+ else if(id>42.5&&id<43.5)a=mix(vec3(.93,.6,.74),vec3(1.,.88,.92),n3(p*4.))*(.9+.15*n3(p*9.))*(.62+.38*smoothstep(-.7,.7,n.y));
  else if(id>60.5&&id<61.5)a=vec3(.45,.3,.2);
- else if(id>61.5&&id<62.5){vec2 fc=floor(p.xy*14.);a=mix(mix(vec3(.95,.45,.6),vec3(.98,.9,.92),step(.6,hash(fc))),vec3(.35,.55,.28),step(.75,hash(fc+3.)));}
+ else if(id>61.5&&id<62.5){vec2 fc=floor(p.xy*16.),fo=fract(p.xy*16.)-.5;a=mix(vec3(.3,.5,.26),mix(vec3(.94,.46,.6),vec3(.99,.93,.94),step(.55,hash(fc))),smoothstep(.42,.25,length(fo))*step(.3,hash(fc+3.)));}
  else if(id>43.5&&id<44.5)a=vec3(.36,.24,.16);
  else if(id>44.5&&id<45.5){a=mix(vec3(.97),wallC(bi)*.78,step(.5,fract(q.x*2.6)));}
  else if(id>45.5&&id<46.5)a=vec3(.15,.15,.18);

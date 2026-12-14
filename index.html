@@ -26,8 +26,7 @@ em{font-family:"Instrument Serif",serif;font-style:italic;font-size:1.08em}
 a{color:inherit}
 p{margin:0}
 :focus-visible{outline:2px solid var(--sage);outline-offset:3px;border-radius:4px}
-.kicker{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:500 11.5px Geist,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--sage)}
-.kicker::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+.kicker{margin:0 0 10px;font:italic 400 22px/1.1 "Instrument Serif",serif;letter-spacing:0;color:var(--sage)}
 .soft{color:var(--soft)}
 .txt{text-shadow:0 0 1px rgba(255,255,255,1),0 0 10px rgba(255,255,255,.9),0 0 24px rgba(255,255,255,.7)}
 .card{text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 12px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.85)}
@@ -115,14 +114,14 @@ body.lead .istick::before{opacity:0}
 /* the flight log line that floats up while she flies between islands */
 .transit{position:fixed;left:50%;top:15vh;z-index:6;transform:translate(-50%,8px);text-align:center;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;white-space:nowrap}
 .transit.on{opacity:1;transform:translate(-50%,0)}
-.transit small{display:block;margin-bottom:8px;font:500 11.5px Geist,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--sage)}
+.transit small{display:block;margin-bottom:6px;font:italic 400 20px "Instrument Serif",serif;color:var(--sage)}
 .transit b{display:block;font:400 clamp(26px,3.4vw,40px)/1.1 "Instrument Serif",serif;color:var(--ink)}
 body.lead .ipanel,body.lead .cue{opacity:0!important;visibility:hidden!important}
-.isign{position:absolute;left:0;top:0;padding:8px 16px 10px;border-radius:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);text-align:center;transform-origin:50% 100%;will-change:transform;white-space:nowrap;box-shadow:0 10px 28px rgba(20,30,60,.16)}
-.isign small{display:block;font:500 10px Geist;letter-spacing:.2em;color:var(--sage);text-transform:uppercase}
+.isign{position:absolute;left:0;top:0;color:var(--ink);text-align:center;transform-origin:50% 100%;will-change:transform;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 10px rgba(255,255,255,.95),0 0 22px rgba(255,255,255,.8)}
+.isign small{display:block;font:italic 400 15px "Instrument Serif",serif;color:var(--sage)}
 .isign b{display:block;font:400 26px/1.05 "Instrument Serif",serif}
-.isign::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(255,255,255,.78);border-bottom:0}
-.sign{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:1px solid rgba(21,19,29,.15);padding:8px 16px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ink);font:600 13px Geist;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 8px 20px rgba(20,30,60,.16);transform-origin:50% 100%;will-change:transform;transition:background .2s}
+.isign::after{content:"";display:block;width:1px;height:18px;margin:6px auto 0;background:linear-gradient(var(--ink),transparent);opacity:.35}
+.sign{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:1px solid rgba(21,19,29,.15);padding:8px 16px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ink);font:400 19px/1 "Instrument Serif",serif;letter-spacing:0;white-space:nowrap;box-shadow:0 8px 20px rgba(20,30,60,.16);transform-origin:50% 100%;will-change:transform;transition:background .2s}
 .sign:hover,.sign.hov{background:#fff;border-color:var(--sage);color:var(--sage)}
 
 /* rooms: frosted sheets over the islands */
@@ -294,27 +293,27 @@ body.inroom .hello,body.inroom .hint{visibility:hidden}
 <section class="isles" id="isles" data-scene="isles">
   <div class="istick">
     <article class="ipanel card" data-i="0">
-      <p class="kicker">World I · Spring</p>
+      <p class="kicker">Spring</p>
       <h2>Who I am</h2>
-      <p>I'm Ellis, a product designer and founder who's a little obsessed with personal growth. I read, play piano and oboe, lead my DECA chapter, and speak French, with some Mandarin and Korean.</p>
-      <button class="btn" type="button" data-room="town">Visit my favourite places <span>→</span></button>
+      <p>I'm Ellis, a product designer and founder in Toronto. When I'm not designing, I'm usually halfway through a Japanese novel, practising oboe, or running a DECA meeting.</p>
+      <button class="btn" type="button" data-room="town">Walk down Blossom Lane <span>→</span></button>
     </article>
     <article class="ipanel card" data-i="1">
-      <p class="kicker">World II · Summer in Toronto</p>
+      <p class="kicker">Summer, Toronto</p>
       <h2>My work</h2>
-      <p>Toronto is where I study, build and work. The museum holds what I've made, where I've worked and led, and a few honours.</p>
+      <p>Bonsai, TKS Life, The Strand, Zerobase and Cansbridge, plus DECA and TEDx. Each has a case in the museum with the story behind it.</p>
       <button class="btn" type="button" data-room="museum">Enter the museum <span>→</span></button>
     </article>
     <article class="ipanel card" data-i="2">
-      <p class="kicker">World III · Autumn</p>
-      <h2>Goals &amp; aspirations</h2>
-      <p>Who I'm growing into. Each portrait starts as a pencil sketch, the person I am now, and fills with colour when you look closer.</p>
+      <p class="kicker">Autumn</p>
+      <h2>This year</h2>
+      <p>Four things I'm working on this year: fifteen books, three stages, a guitar, and twelve issues of Take Two. Each portrait is a pencil sketch until I get there.</p>
       <button class="btn" type="button" data-room="gallery">Visit the gallery <span>→</span></button>
     </article>
     <article class="ipanel card" data-i="3">
-      <p class="kicker">World IV · A winter night</p>
+      <p class="kicker">Winter</p>
       <h2>What's next</h2>
-      <p>Growing Bonsai, designing TKS Life, and writing Take Two every month. Ask me about product design, growth tools or introspection. I'm always down to chat.</p>
+      <p>Right now I'm growing Bonsai, designing TKS Life, and writing Take Two on the 2nd of every month. If you're working on something nearby, I'd love to hear about it.</p>
       <div class="row"><a class="btn emLink" href="#" hidden>Email me <span>→</span></a><a class="btn" href="https://mybonsai.vercel.app">Bonsai <span>↗</span></a><a class="btn ghost" href="https://www.linkedin.com/in/elliskim0114">LinkedIn <span>↗</span></a><a class="btn ghost" href="https://elliskim.notion.site/hey-i-m-Ellis-Kim-11d59a743e7480fc8fc1ec98cb83f007">Notion <span>↗</span></a></div>
       <p class="foot">© 2026 Ellis Kim</p>
     </article>
@@ -325,16 +324,16 @@ body.inroom .hello,body.inroom .hint{visibility:hidden}
 <div class="townui" id="townUI" hidden>
   <button class="btn ghost rclose" type="button" data-close>← Back to my worlds</button>
   <div class="tintro card">
-    <p class="kicker">Spring · my favourite places</p>
+    <p class="kicker">Spring</p>
     <h2>Blossom Lane</h2>
-    <p class="soft">Five of my favourite places along a spring lane, and a park behind you. Drag to look around, then tap a shop sign to step inside.</p>
+    <p class="soft">A bookshop, a café, a music hall, a cinema and a dojo: the places I'd spend a free Saturday. There's a park behind you. Drag to look around, then tap a shop sign to step inside.</p>
   </div>
 </div>
 
 <div class="room" id="roomMuseum" role="dialog" aria-modal="true" aria-label="The museum" hidden>
   <button class="btn ghost rclose" type="button" data-close>← Back to my worlds</button>
   <div class="rinner">
-    <div class="rhead"><p class="kicker">Summer · Toronto · the museum</p><h2>What I've made &amp; done</h2><p>A small collection from my work so far. Step up to a case to read its label.</p></div>
+    <div class="rhead"><p class="kicker">Summer, Toronto</p><h2>What I've made &amp; done</h2><p>A small collection from my work so far. Step up to a case to read its label.</p></div>
     <div class="wing"><h3>Hall I <small>Things I've made</small></h3><div class="cases" id="casesA"></div></div>
     <div class="wing"><h3>Hall II <small>Where I've worked</small></h3><div class="cases" id="casesB"></div></div>
     <div class="wing"><h3>Hall III <small>Where I've led &amp; served</small></h3><div class="cases" id="casesL"></div></div>
@@ -345,7 +344,7 @@ body.inroom .hello,body.inroom .hint{visibility:hidden}
 <div class="room" id="roomGallery" role="dialog" aria-modal="true" aria-label="The gallery" hidden>
   <button class="btn ghost rclose" type="button" data-close>← Back to my worlds</button>
   <div class="rinner">
-    <div class="rhead"><p class="kicker">Autumn · the gallery</p><h2>Portraits of who I'm becoming</h2><p>Each one is still a pencil sketch: the person I am now. Hover or tap to see her in colour.</p></div>
+    <div class="rhead"><p class="kicker">Autumn</p><h2>Portraits of who I'm becoming</h2><p>Each one is still a pencil sketch: the person I am now. Hover or tap to see her in colour.</p></div>
     <div class="wall" id="wall"></div>
   </div>
 </div>
@@ -353,7 +352,7 @@ body.inroom .hello,body.inroom .hint{visibility:hidden}
 <div class="townui" id="hallUI" hidden>
   <button class="btn ghost rclose" type="button" data-close>← Back to my worlds</button>
   <div class="tintro card">
-    <p class="kicker" id="hallKick">Summer · Toronto</p>
+    <p class="kicker" id="hallKick">Summer, Toronto</p>
     <h2 id="hallTitle">The museum</h2>
     <p class="soft" id="hallText"></p>
     <button class="btn ghost" id="hallList" type="button" style="margin-top:16px">See it as a list</button>

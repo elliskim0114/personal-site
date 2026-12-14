@@ -26,6 +26,7 @@ Shaders load with `fetch`, so use a server: `python3 -m http.server` in the repo
 - Minimal, detailed, high-standard; not bold. Type: Instrument Serif (400) for display, Geist 300–500 for body. One sage accent `#3e6b52`.
 - Text floats on the 3D scenes: no boxes behind text. Legibility comes from a soft white text glow, plus a feathered radial wash of light behind the world panels (`.istick::before`, no edges).
 - Each world panel is a short brief (2 sentences) and its button(s); no lists. Buttons are sage, not black.
+- Copy is specific and plain: real names, numbers and habits, not slogans. Kickers are a single italic serif word ("Spring"), no dashes, no uppercase tracking, no "World I ·" numbering. Scene labels are glowing text with no chip.
 - The scroll cue is "Scroll to fly to" over the next stop's name in Instrument Serif, with a thin animated line; no pill.
 - Character: shoulder-length straight smooth black hair with a middle part, no glasses, red sweater, white scarf with pink stripes, grey mid-calf dress, holding a pencil over a sketchbook.
 - Ellis always arrives riding the paper plane and settles it onto her cloud. Moving on, she flies ahead and the camera follows her. No paper plane on her name.

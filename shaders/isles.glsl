@@ -206,8 +206,16 @@ vec2 trees(vec3 p,out float cap){
  float tr=sdCap(q,vec3(0),vec3(0,th+cr*.5,0),.12);
  tr=min(tr,sdCap(q,vec3(0,th*.7,0),vec3(.5,th+.6,.2),.05));
  tr=min(tr,sdCap(q,vec3(0,th*.8,0),vec3(-.45,th+.7,-.25),.05));
+ if(lf<.6){vec3 bq=q;bq.xz=rot(h1*31.)*bq.xz;float ht=th+cr*.5;
+  tr=min(tr,sdCap(bq,vec3(0,th*.6,0),vec3(.75,ht+.3,-.3),.045));tr=min(tr,sdCap(bq,vec3(0,th*.9,0),vec3(-.7,ht+.5,.35),.04));
+  tr=min(tr,sdCap(bq,vec3(0,ht-.2,0),vec3(.2,ht+1.,.15),.035));tr=min(tr,sdCap(bq,vec3(.4,ht,-.1),vec3(.85,ht+.75,.2),.025));
+  tr=min(tr,sdCap(bq,vec3(-.35,ht+.1,.2),vec3(-.55,ht+.95,-.2),.025));tr=min(tr,sdCap(bq,vec3(.1,ht+.4,0),vec3(-.3,ht+1.2,-.35),.022));}
  vec2 r=vec2(tr,91.);
- if(lf>.02)r=U(r,vec2(sdEll(q-vec3(0,th+cr*.45,0),vec3(cr,cr*1.1,cr)*lf)+(n3(q*3.)-.5)*.3*lf,92.));
+ if(lf>.02){vec3 c=q-vec3(0,th+cr*.45,0);c.xz=rot(h1*40.)*c.xz;float s=cr*lf,k=.32*s;
+  float cw=length(c*vec3(1.,.92,1.))-s;
+  cw=smin(cw,length(c-vec3(.62,-.22,.18)*cr)-s*.68,k);cw=smin(cw,length(c-vec3(-.55,-.18,-.32)*cr)-s*.66,k);
+  cw=smin(cw,length(c-vec3(.08,.5,-.12)*cr)-s*.64,k);cw=smin(cw,length(c-vec3(-.15,-.3,.6)*cr)-s*.6,k);
+  r=U(r,vec2(cw+(n3(q*6.)-.5)*.08*lf,92.));}
  return r;}
 /* landmarks: a cottage under a cherry tree, Toronto, a glass pavilion in the woods, a lighthouse by the frozen lake */
 vec2 deco(vec3 p){
@@ -221,7 +229,7 @@ vec2 deco(vec3 p){
   r=U(r,vec2(tk,91.));
   if(lf>.02){float cw=length(q-vec3(1.7,4.9,.4))-1.7*lf;cw=smin(cw,length(q-vec3(-1.5,4.8,-.5))-1.6*lf,.8);
    cw=smin(cw,length(q-vec3(.2,5.4,-1.4))-1.6*lf,.8);cw=smin(cw,length(q-vec3(0,5.9,.3))-2.*lf,.8);
-   r=U(r,vec2(cw+(n3(q*2.2)-.5)*.45*lf,92.));}
+   r=U(r,vec2(cw+(n3(q*2.2)-.5)*.25*lf+(n3(q*7.)-.5)*.06,92.));}
   vec3 hq=q-vec3(-3.6,0,-2.8);
   r=U(r,vec2(sdBox(hq-vec3(0,.75,0),vec3(1.1,.75,.9))-.02,72.));r=U(r,vec2(prismI(hq-vec3(0,1.5,0),1.2,.62),71.));
   r=U(r,vec2(sdBox(q-vec3(2.3,.42,1.9),vec3(.6,.05,.2)),74.));
@@ -246,8 +254,9 @@ vec2 deco(vec3 p){
   for(int k=0;k<7;k++){float a=float(k)*.9+.3,rad=2.6+mod(float(k),3.)*1.2;vec3 b=q-vec3(sin(a)*rad,0.,cos(a)*rad);float h=1.2+mod(float(k)*1.7,1.3);
    vec3 sw2=vec3(sin(uT*1.1+float(k)*1.7)*.07,0.,cos(uT*.9+float(k))*.05)*h*.6;
    r=U(r,vec2(sdCap(b,vec3(0,-.3,0),vec3(0,h,0),.12),91.));
-   if(lf>.02)r=U(r,vec2(length(b-vec3(0,h+.55,0)-sw2)-.75*lf-(n3(b*3.)-.5)*.2,92.));}
-  r=U(r,vec2(sdBox(q-vec3(-.4,.7,-.6),vec3(1.1,.7,.8))-.04,77.));
+   if(lf>.02){vec3 c=b-vec3(0,h+.55,0)-sw2;float cw=smin(length(c)-.62*lf,length(c-vec3(.32,-.12,.1))-.45*lf,.2);cw=smin(cw,length(c-vec3(-.3,-.1,-.15))-.44*lf,.2);r=U(r,vec2(cw+(n3(b*6.)-.5)*.06,92.));}}
+  r=U(r,vec2(sdBox(q-vec3(-.4,.7,-.6),vec3(1.1,.7,.8))-.01,77.));
+  r=U(r,vec2(sdBox(q-vec3(-.4,1.47,-.6),vec3(1.32,.045,1.02))-.01,75.5));
  }
  I=uPil[3];q=p-vec3(I.x,BASE,I.y);
  if(dot(q.xz,q.xz)<64.&&q.y<9.){
@@ -276,8 +285,8 @@ vec3 shadeW(vec3 p,vec3 rd,float id){
  if(id>89.5&&id<90.5){
   vec3 g=w.x*vec3(.4,.6,.26)+w.y*vec3(.26,.46,.17)+w.z*vec3(.64,.5,.22)+w.w*vec3(.93,.95,.98);
   g*=.85+.3*n3(p*vec3(.8,.3,.8));
-  vec2 fc=floor(p.xz*5.);
-  if(w.x>0.)g=mix(g,mix(vec3(.98,.78,.86),vec3(1.),hash(fc+.7)),step(.96,hash(fc+.3))*w.x);
+  vec2 fc=floor(p.xz*5.),fo=fract(p.xz*5.)-.5-(vec2(hash(fc+1.1),hash(fc+2.3))-.5)*.5;
+  if(w.x>0.)g=mix(g,mix(vec3(.98,.74,.84),vec3(1.,.96,.97),hash(fc+.7)),step(.93,hash(fc+.3))*smoothstep(.17,.09,length(fo*vec2(1.,1.6)))*w.x);
   if(w.z>0.)g=mix(g,vec3(.74,.3,.1),smoothstep(.52,.7,n3(p*1.3))*w.z*.7);
   vec3 rk=vec3(.44,.42,.4)*(.8+.3*n3(p*2.));
   a=mix(g,rk,smoothstep(.8,.6,n.y));
@@ -286,7 +295,8 @@ vec3 shadeW(vec3 p,vec3 rd,float id){
  }else if(id<91.5&&id>90.5)a=mix(vec3(.3,.22,.16),vec3(.92,.94,.97),w.w*smoothstep(.3,.8,n.y));
  else if(id<92.5&&id>91.5){float v=n3(p*2.)+hash(cell)*.5;
   vec3 aut=mix(vec3(.86,.34,.07),vec3(.96,.7,.16),clamp(v,0.,1.));aut=mix(aut,vec3(.72,.14,.07),step(.78,hash(cell+.7)));
-  a=w.x*mix(vec3(.95,.6,.74),vec3(1.,.84,.9),v*.5)+w.y*vec3(.2,.42,.15)*(.8+.4*v)+w.z*aut+w.w*vec3(.9);}
+  a=w.x*mix(vec3(.93,.58,.72),vec3(1.,.86,.91),v*.5)+w.y*vec3(.2,.42,.15)*(.8+.4*v)+w.z*aut+w.w*vec3(.9);
+  a*=.62+.38*smoothstep(-.7,.7,n.y);}
  else if(id<93.5&&id>92.5){a=vec3(.12,.27,.15)*(.85+.3*n3(p*3.));a=mix(a,vec3(.93,.95,.98),w.w*smoothstep(.0,.5,n.y));}
  else if(id<72.)a=vec3(.62,.28,.22);
  else if(id<73.){a=vec3(.95,.94,.9);em=w.w*vec3(1.,.7,.35)*.25*step(.5,fract(p.y*1.4))*step(abs(n.y),.3);}
@@ -294,7 +304,10 @@ vec3 shadeW(vec3 p,vec3 rd,float id){
  else if(id<75.4)a=mix(vec3(.96),vec3(.75,.18,.18),step(.5,fract(p.y*.8)));
  else if(id<76.)a=vec3(.2,.22,.26);
  else if(id<77.){a=vec3(1.,.95,.8);em=vec3(1.,.9,.6)*(1.4+uNight*3.);}
- else if(id<78.){a=vec3(.6,.75,.8);em=sky(reflect(rd,n))*.3+vec3(1.,.75,.45)*(.15+w.z*.35);}
+ else if(id<78.){vec3 lq=p-vec3(uPil[2].x-.4,BASE+.7,uPil[2].y-.6);vec2 fc=vec2(abs(n.x)>.5?lq.z:lq.x,lq.y+.7);
+  vec2 g=abs(fract(fc*vec2(2.4,2.1))-.5);float fr=max(step(.45,max(g.x,g.y)),step(lq.y,-.62));
+  float fres=pow(1.-max(dot(-rd,n),0.),3.);
+  a=mix(vec3(.04,.06,.06),vec3(.15,.22,.19),fr);em=(1.-fr)*(sky(reflect(rd,n))*(.12+.5*fres)+vec3(1.,.76,.46)*(.22+w.z*.4)*(.6+.4*n3(lq*3.)));}
  else if(id<81.){float lit=step(.5,fract(p.y*3.2));a=fract(id)>.3?mix(vec3(.62,.68,.72),vec3(.82,.86,.88),lit):mix(vec3(.18,.3,.42),vec3(.3,.46,.6),lit);em=sky(reflect(rd,n))*.25;}
  else if(id<82.)a=vec3(.8,.79,.76);
  else a=vec3(.38,.4,.44);
@@ -309,8 +322,11 @@ float wave(vec2 x){return n3(vec3(x*.45,uT*.22))*.6+n3(vec3(x*1.2+7.,uT*.4))*.3+
 vec3 scene(vec3 ro,vec3 rd,out float tOut){
  float tw=rd.y<-.002?-ro.y/rd.y:1e4;if(tw>900.)tw=1e4;
  float t=.3,tr=1e4,did=0.,last=1e3,cp;
+ vec2 rq=vec2(abs(rd.x)<1e-4?1e-4:rd.x,abs(rd.z)<1e-4?1e-4:rd.z),side=step(0.,rq)*4.;
  for(int i=0;i<150;i++){vec3 p=ro+rd*t;if(p.y>50.&&rd.y>0.)break;vec2 h=world(p,cp);last=h.x;
   if(h.x<.002*t){tr=t;did=h.y;break;}
+  /* stop at the next tree cell's wall, measured along the ray, so rays that run beside a wall don't stall */
+  if(cp<1e3){vec2 ct=(side-mod(p.xz,4.))/rq;cp=min(ct.x,ct.y)+.03;}
   t+=clamp(min(h.x,cp),.004*t+.01,12.);if(t>min(tw,360.))break;}
  if(tr>1e3&&last<.6&&t<min(tw,360.)){tr=t;did=90.;}
  vec4 w=sw();vec3 c;float tt;
